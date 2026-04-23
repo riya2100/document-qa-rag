@@ -1,51 +1,104 @@
-# Document Q&A System (RAG over Company Policies)
+# 📄 Document Q&A System (RAG over Company Policies)
+
+## 🚀 Overview
 
 This project is a solution to the **AI Engineer take-home assignment** for **Somany Ceramics Ltd.**
 
-It is a simple Streamlit-based application that allows users to ask natural-language questions over internal company policy documents and receive accurate, grounded answers using a **Retrieval-Augmented Generation (RAG)** pipeline.
+It implements a **Document Question Answering System** using a **Retrieval-Augmented Generation (RAG)** approach — **without using any Large Language Model (LLM)**.
+
+The system answers user queries strictly based on the provided documents and ensures **no hallucination** by returning only grounded, extracted information.
 
 ---
 
-## Features
+## ✨ Key Features
 
-* Ask questions in natural language about company documents
+* Ask natural-language questions over company policy documents
+* Retrieves relevant document sections using **TF-IDF**
+* Uses **semantic similarity (Sentence Transformers - MiniLM)** for accurate ranking
+* Returns **clean, structured answers** as bullet points
+* Handles **numeric queries** (e.g., %, limits, thresholds) effectively
+* Applies **intelligent filtering** to remove noise and irrelevant lines
+* Detects out-of-scope queries and responds with:
 
-* Retrieves relevant document sections before generating answers
+```
+This is not covered in the provided documents
+```
 
-* Answers are strictly grounded in document content (no hallucination)
-
-* Clearly responds when information is not available:
-
-  ```
-  This is not covered in the provided documents
-  ```
-
-* Displays source citations (document + section)
+* Displays **source-backed answers** (fully grounded)
 
 ---
 
-## Project Structure
+## 🧠 How It Works (RAG Pipeline)
+
+### 1. Document Loading
+
+* Reads `.docx` files using `python-docx`
+* Extracts text from paragraphs and tables
+
+### 2. Chunking
+
+* Splits documents into overlapping chunks
+* Preserves context for better retrieval
+
+### 3. Retrieval (TF-IDF)
+
+* Converts chunks into TF-IDF vectors
+* Retrieves top relevant chunks using cosine similarity
+
+### 4. Semantic Ranking
+
+* Uses `sentence-transformers (all-MiniLM-L6-v2)`
+* Ranks sentences based on semantic similarity to the query
+
+### 5. Intelligent Filtering & Scoring
+
+Custom scoring improves precision:
+
+* Keyword boosting
+* Numeric filtering (%, limits, thresholds)
+* Domain-aware filtering (procurement, discount, water absorption)
+* Noise removal (tables, headers, irrelevant lines)
+* Duplicate removal
+
+### 6. Answer Generation
+
+* Extracts top-ranked sentences
+* Formats them into clean bullet points
+* Ensures answers remain **fully grounded in documents**
+
+---
+
+## 🧪 Example Questions
+
+* How many days of earned leave do employees get per year?
+* What is the target water absorption rate for floor tiles?
+* What is the PO approval process for a purchase of INR 10 lakh?
+* What discount can a B-grade dealer get?
+* What is the company’s policy on remote work?
+
+---
+
+## 📁 Project Structure
 
 ```
 .
 ├── app/
-│   └── main.py          # Streamlit entry point
-├── data/                # Place .docx files here (empty by default)
-├── loader.py            # Document parsing and chunking
-├── retriever.py         # TF-IDF + cosine similarity retrieval
-├── answering.py         # LLM-based answer generation
-├── pipeline.py          # Orchestrates full RAG pipeline
-├── config.py            # Configuration and parameters
+│   └── main.py          # Streamlit UI
+├── data/                # Input .docx documents
+├── loader.py            # Document parsing & chunking
+├── retriever.py         # TF-IDF retrieval
+├── answering.py         # Semantic answer extraction logic
+├── pipeline.py          # End-to-end pipeline orchestration
+├── config.py            # Configuration settings
 ├── requirements.txt
-├── .env.example
 └── README.md
 ```
 
 ---
 
-## Setup Instructions
+## ⚙️ Setup Instructions
 
-### 1. Create Virtual Environment
+### 1. Create virtual environment
 
 ```bash
 python -m venv .venv
@@ -53,13 +106,13 @@ python -m venv .venv
 
 Activate:
 
-* Windows:
+**Windows**
 
 ```bash
 .venv\Scripts\activate
 ```
 
-* Mac/Linux:
+**Mac/Linux**
 
 ```bash
 source .venv/bin/activate
@@ -67,7 +120,7 @@ source .venv/bin/activate
 
 ---
 
-### 2. Install Dependencies
+### 2. Install dependencies
 
 ```bash
 pip install -r requirements.txt
@@ -75,28 +128,11 @@ pip install -r requirements.txt
 
 ---
 
-### 3. Configure Environment Variables
+### 3. Add Documents
 
-Create a `.env` file in the root directory:
+Place your `.docx` files inside the `data/` folder.
 
-```env
-GEMINI_API_KEY=your_api_key_here
-```
-
-You can obtain a free API key from:
-https://aistudio.google.com/apikey
-
-Optional:
-
-```env
-GEMINI_MODEL=gemini-2.0-flash
-```
-
----
-
-### 4. Add Documents
-
-Place the provided `.docx` files inside the `data/` folder:
+Example:
 
 * Employee Policy Handbook
 * Production and Quality SOP
@@ -105,7 +141,7 @@ Place the provided `.docx` files inside the `data/` folder:
 
 ---
 
-### 5. Run the Application
+### 4. Run the Application
 
 ```bash
 streamlit run app/main.py
@@ -119,90 +155,60 @@ http://localhost:8501
 
 ---
 
-## How It Works (RAG Pipeline)
+## 📌 Notes
 
-1. **Document Loading**
+This system is **document-agnostic** and can work with any `.docx` files.
 
-   * Uses `python-docx` to read `.docx` files
-   * Extracts headings and paragraphs
-   * Converts tables into text
+To test with your own data:
 
-2. **Chunking**
-
-   * Groups text under headings
-   * Splits into manageable chunks with overlap
-
-3. **Retrieval**
-
-   * TF-IDF vectorization
-   * Cosine similarity to find relevant chunks
-
-4. **Answer Generation**
-
-   * Relevant chunks passed to Gemini
-   * Prompt enforces strict grounding
-
-5. **Response**
-
-   * Returns answer + source citations
-   * Returns “not covered” if no relevant data
+* Simply place your documents in the `data/` folder
+* Run the application
+* Ask questions based on your documents
 
 ---
 
-## Example Questions
+## 🎯 Design Decisions
 
-* How many days of earned leave do I get per year?
-* What PPE is required in the kiln area?
-* What is the PO approval process for INR 10 lakh?
-* What discount can a B-grade dealer get?
-* What is the company’s policy on remote work?
+* **No LLM used**
+  Ensures deterministic, explainable, and hallucination-free answers
 
----
+* **TF-IDF Retrieval**
+  Simple, fast, and effective for structured documents
 
-## Design Choices
+* **Semantic Re-ranking**
+  Improves accuracy over keyword-based retrieval
 
-* **TF-IDF retrieval**: simple, fast, and explainable
-* **Streamlit UI**: quick and effective for prototyping
-* **Gemini API**: free-tier friendly and easy to integrate
-* **Heading-aware chunking**: improves retrieval accuracy
-* **Strict grounding prompt**: prevents hallucination
+* **Rule-based Filtering**
+  Removes noise and improves answer precision
 
 ---
 
-## Limitations
+## ⚠️ Limitations
 
-* TF-IDF may miss semantic matches (paraphrasing issues)
-* No reranking of retrieved results
-* Only supports `.docx` files
-* No multi-turn conversation support
-* No automated faithfulness verification
-
----
-
-## Future Improvements
-
-* Replace TF-IDF with embedding-based retrieval
-* Add reranking (cross-encoder)
-* Support PDF and other document formats
-* Add evaluation metrics for retrieval quality
-* Improve chunking using semantic boundaries
+* Rule-based filtering requires tuning
+* May not handle very complex or ambiguous queries perfectly
+* Extractive answers only (no abstractive summarization)
+* TF-IDF may miss deep semantic matches in some cases
 
 ---
 
-## Note
+## 🚀 Future Improvements
 
-The sample documents are **not included in this repository** as per assignment instructions.
-Please place the required `.docx` files in the `data/` folder before running the application.
+* Replace TF-IDF with embedding-based retrieval (FAISS)
+* Add cross-encoder reranking
+* Improve table understanding
+* Add optional LLM-based summarization
+* Support multi-turn conversations
 
 ---
 
-## Summary
+## 🏁 Summary
 
-This project demonstrates a clean and practical implementation of a **RAG-based document Q&A system**, focusing on:
+This project demonstrates a **robust and explainable RAG-based document Q&A system** that:
 
-* Simplicity
-* Accuracy
-* Explainability
-* Grounded responses
+* Produces **accurate, grounded answers**
+* Avoids hallucination completely
+* Uses **semantic understanding without LLMs**
+* Balances simplicity, performance, and reliability
 
 ---
