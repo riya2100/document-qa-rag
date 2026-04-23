@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Environment
+.env
+
+# Local documents
+data/*.docx
+
+# Tooling / caches
+.ruff_cache/
+.emergent/
+.ipynb_checkpoints/
+
+# Node leftovers
+node_modules/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
